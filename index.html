@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plomería Práctica — Curso y Manual de Referencia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EAECE7;
+    --bg-panel:#F7F8F4;
+    --surface:#FFFFFF;
+    --ink:#1C2320;
+    --ink-soft:#4B564F;
+    --line:#D3D7CC;
+    --copper:#B0552B;
+    --copper-dark:#8C4220;
+    --patina:#4F8F82;
+    --patina-dark:#3B6E64;
+    --steel:#3F4F5A;
+    --water:#2E6E8E;
+    --warn:#B23B2E;
+    --radius-s:4px;
+    --radius-m:8px;
+    --shadow:0 1px 2px rgba(28,35,32,.08), 0 4px 14px rgba(28,35,32,.06);
+    --font-display:'Big Shoulders Display', sans-serif;
+    --font-body:'Inter', sans-serif;
+  }
+  [data-theme="oscuro"]{
+    --bg:#171C1A;
+    --bg-panel:#1F2623;
+    --surface:#242C29;
+    --ink:#EDEFE9;
+    --ink-soft:#AEB8AE;
+    --line:#37413C;
+    --copper:#D97A46;
+    --copper-dark:#B0552B;
+    --patina:#6BB1A2;
+    --patina-dark:#4F8F82;
+    --steel:#8CA0AC;
+    --water:#5FA6C4;
+    --warn:#E0776A;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.55;
+    transition:background .25s ease, color .25s ease;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
+  }
+  h1,h2,h3,h4{
+    font-family:var(--font-display);
+    font-weight:800;
+    line-height:1.02;
+    margin:0 0 .3em 0;
+    letter-spacing:.2px;
+  }
+  p{margin:0 0 1em 0; max-width:68ch;}
+  button{font-family:var(--font-body); cursor:pointer;}
+  button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible{
+    outline:3px solid var(--water);
+    outline-offset:2px;
+  }
+  a{color:var(--water);}
+  ::selection{background:var(--copper); color:#fff;}
+
+  /* ---------- Layout shells ---------- */
+  #app{min-height:100vh; display:flex; flex-direction:column;}
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 20px; background:var(--surface); border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:20;
+  }
+  .marca{display:flex; align-items:center; gap:10px; cursor:pointer; border:none; background:none; color:var(--ink); padding:0;}
+  .marca svg{width:30px; height:30px; flex:none;}
+  .marca span{font-family:var(--font-display); font-weight:800; font-size:20px; letter-spacing:.3px;}
+  .marca small{display:block; font-family:var(--font-body); font-weight:500; font-size:11px; color:var(--ink-soft); letter-spacing:.4px;}
+  .top-acciones{display:flex; align-items:center; gap:8px;}
+  .icon-btn{
+    width:38px; height:38px; border-radius:50%; border:1px solid var(--line);
+    background:var(--bg-panel); display:flex; align-items:center; justify-content:center;
+    color:var(--ink); transition:background .15s, transform .15s;
+  }
+  .icon-btn:hover{background:var(--line);}
+  .icon-btn svg{width:18px; height:18px;}
+  .pildora-usuario{
+    display:flex; align-items:center; gap:8px; padding:5px 12px 5px 5px; border-radius:999px;
+    background:var(--bg-panel); border:1px solid var(--line); font-size:13px; color:var(--ink-soft);
+  }
+  .pildora-usuario .avatar{
+    width:26px; height:26px; border-radius:50%; background:var(--copper); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; font-family:var(--font-display);
+  }
+  main{flex:1; width:100%;}
+  .contenedor{max-width:980px; margin:0 auto; padding:28px 20px 80px;}
+  .contenedor-angosto{max-width:720px; margin:0 auto; padding:28px 20px 80px;}
+
+  /* ---------- Auth ---------- */
+  .auth-envoltura{
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+    background:
+      radial-gradient(600px 300px at 15% -10%, rgba(176,85,43,.10), transparent),
+      radial-gradient(700px 400px at 110% 110%, rgba(79,143,130,.12), transparent),
+      var(--bg);
+  }
+  .auth-tarjeta{
+    width:100%; max-width:400px; background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--radius-m); padding:32px 28px; box-shadow:var(--shadow);
+  }
+  .auth-tarjeta .marca{margin-bottom:18px;}
+  .auth-tarjeta h1{font-size:26px; margin-bottom:4px;}
+  .auth-tarjeta .sub{color:var(--ink-soft); font-size:14px; margin-bottom:22px;}
+  .campo{margin-bottom:14px;}
+  .campo label{display:block; font-size:12px; font-weight:600; color:var(--ink-soft); margin-bottom:5px; letter-spacing:.2px;}
+  .campo input{
+    width:100%; padding:11px 12px; border-radius:var(--radius-s); border:1px solid var(--line);
+    background:var(--bg-panel); color:var(--ink); font-size:15px;
+  }
+  .campo input:focus{border-color:var(--water);}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:11px 18px; border-radius:var(--radius-s); border:none; font-weight:700; font-size:14px;
+    transition:transform .1s ease, box-shadow .15s ease; width:100%;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn-primario{background:var(--copper); color:#fff;}
+  .btn-primario:hover{background:var(--copper-dark);}
+  .btn-secundario{background:transparent; color:var(--ink); border:1px solid var(--line);}
+  .btn-secundario:hover{background:var(--bg-panel);}
+  .btn-fantasma{background:none; border:none; color:var(--water); font-weight:600; font-size:13px; padding:6px;}
+  .auth-alterna{text-align:center; margin-top:16px; font-size:13px; color:var(--ink-soft);}
+  .auth-error{
+    background:rgba(178,59,46,.1); border:1px solid var(--warn); color:var(--warn);
+    padding:9px 12px; border-radius:var(--radius-s); font-size:13px; margin-bottom:14px;
+  }
+  .auth-nota{
+    margin-top:18px; padding-top:16px; border-top:1px dashed var(--line); font-size:12px; color:var(--ink-soft);
+  }
+
+  /* ---------- Dashboard hero / gauge ---------- */
+  .hero{
+    display:grid; grid-template-columns:1fr auto; gap:24px; align-items:center;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m);
+    padding:26px 28px; margin-bottom:26px; box-shadow:var(--shadow);
+  }
+  .hero h1{font-size:30px;}
+  .hero p{color:var(--ink-soft); font-size:15px; margin-bottom:0;}
+  .gauge-envoltura{display:flex; flex-direction:column; align-items:center; flex:none;}
+  .gauge-envoltura svg{width:150px; height:120px;}
+  .gauge-cifra{font-family:var(--font-display); font-size:15px; font-weight:700; color:var(--ink-soft); margin-top:2px;}
+
+  /* ---------- Tabs ---------- */
+  .tabs{display:flex; gap:6px; margin-bottom:22px; border-bottom:1px solid var(--line);}
+  .tab{
+    padding:10px 4px; margin-right:22px; background:none; border:none; font-size:15px; font-weight:700;
+    color:var(--ink-soft); border-bottom:3px solid transparent; margin-bottom:-1px;
+  }
+  .tab.activa{color:var(--ink); border-bottom-color:var(--copper);}
+
+  /* ---------- Course path ---------- */
+  .nivel-titulo{
+    display:flex; align-items:baseline; gap:10px; margin:30px 0 16px;
+  }
+  .nivel-titulo:first-child{margin-top:4px;}
+  .nivel-titulo h2{font-size:20px; text-transform:uppercase; letter-spacing:.5px;}
+  .nivel-titulo .cuenta{font-size:13px; color:var(--ink-soft); font-family:var(--font-body); font-weight:600;}
+  .ruta{position:relative; padding-left:34px;}
+  .ruta::before{
+    content:""; position:absolute; left:13px; top:6px; bottom:6px; width:2px; background:var(--line);
+  }
+  .leccion-fila{position:relative; margin-bottom:14px;}
+  .leccion-nodo{
+    position:absolute; left:-34px; top:14px; width:28px; height:28px; border-radius:50%;
+    background:var(--surface); border:2px solid var(--line); display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-weight:700; font-size:13px; color:var(--ink-soft);
+  }
+  .leccion-fila.completa .leccion-nodo{background:var(--patina); border-color:var(--patina); color:#fff;}
+  .leccion-tarjeta{
+    display:flex; align-items:center; gap:14px; width:100%; text-align:left;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m);
+    padding:14px 16px; box-shadow:var(--shadow); color:var(--ink);
+  }
+  .leccion-tarjeta:hover{border-color:var(--copper);}
+  .leccion-tarjeta .icono{
+    flex:none; width:42px; height:42px; border-radius:var(--radius-s); background:var(--bg-panel);
+    display:flex; align-items:center; justify-content:center; color:var(--copper);
+  }
+  .leccion-tarjeta .icono svg{width:22px; height:22px;}
+  .leccion-fila.completa .leccion-tarjeta .icono{color:var(--patina);}
+  .leccion-tarjeta .texto{flex:1; min-width:0;}
+  .leccion-tarjeta h3{font-size:16px; font-weight:700; font-family:var(--font-body); margin-bottom:2px;}
+  .leccion-tarjeta .resumen{font-size:13px; color:var(--ink-soft); margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .leccion-tarjeta .estado{flex:none; font-size:12px; font-weight:700; color:var(--ink-soft);}
+  .leccion-fila.completa .leccion-tarjeta .estado{color:var(--patina-dark);}
+
+  /* ---------- Reference grid ---------- */
+  .grid-ref{display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:14px;}
+  .ref-tarjeta{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m);
+    padding:18px; text-align:left; box-shadow:var(--shadow); color:var(--ink); display:flex; flex-direction:column; gap:10px;
+  }
+  .ref-tarjeta:hover{border-color:var(--water);}
+  .ref-tarjeta .icono{width:38px; height:38px; border-radius:50%; background:var(--bg-panel); display:flex; align-items:center; justify-content:center; color:var(--water);}
+  .ref-tarjeta .icono svg{width:20px; height:20px;}
+  .ref-tarjeta h3{font-size:16px; font-family:var(--font-body); font-weight:700;}
+  .ref-tarjeta p{font-size:13px; color:var(--ink-soft); margin:0;}
+
+  /* ---------- Lesson / reference detail view ---------- */
+  .volver{
+    display:inline-flex; align-items:center; gap:6px; background:none; border:none; color:var(--ink-soft);
+    font-weight:600; font-size:13px; margin-bottom:18px; padding:4px 0;
+  }
+  .volver:hover{color:var(--ink);}
+  .volver svg{width:16px; height:16px;}
+  .detalle-cabecera{display:flex; gap:16px; align-items:flex-start; margin-bottom:18px;}
+  .detalle-cabecera .icono{
+    flex:none; width:52px; height:52px; border-radius:var(--radius-s); background:var(--bg-panel);
+    display:flex; align-items:center; justify-content:center; color:var(--copper);
+  }
+  .detalle-cabecera .icono svg{width:28px; height:28px;}
+  .etiqueta-nivel{
+    display:inline-block; font-size:11px; font-weight:700; letter-spacing:.4px; text-transform:uppercase;
+    padding:3px 9px; border-radius:999px; margin-bottom:6px;
+  }
+  .etiqueta-nivel.basico{background:rgba(46,110,142,.12); color:var(--water);}
+  .etiqueta-nivel.intermedio{background:rgba(176,85,43,.12); color:var(--copper-dark);}
+  .detalle-cabecera h1{font-size:26px;}
+
+  .bloque{margin-bottom:22px;}
+  .bloque h2{font-size:17px; font-family:var(--font-body); font-weight:700; margin-bottom:8px;}
+  .bloque ul, .bloque ol{margin:0 0 1em 0; padding-left:20px;}
+  .bloque li{margin-bottom:6px;}
+  .caja-datos{
+    background:var(--bg-panel); border-left:3px solid var(--copper); border-radius:0 var(--radius-s) var(--radius-s) 0;
+    padding:14px 16px; margin:18px 0;
+  }
+  .caja-datos h4{font-size:12px; text-transform:uppercase; letter-spacing:.4px; color:var(--copper-dark); font-family:var(--font-body); font-weight:700; margin-bottom:8px;}
+  .caja-datos ul{margin:0; padding-left:18px;}
+  .caja-datos li{margin-bottom:4px; font-size:14px;}
+  .enlace-video{
+    display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--water);
+    text-decoration:none; padding:8px 14px; border:1px solid var(--line); border-radius:999px; margin-bottom:24px;
+  }
+  .enlace-video:hover{border-color:var(--water);}
+  .enlace-video svg{width:16px; height:16px;}
+  .diagrama{margin:20px 0; text-align:center;}
+  .diagrama svg{max-width:100%; height:auto;}
+  .diagrama .pie{font-size:12px; color:var(--ink-soft); margin-top:6px;}
+  table.tabla-rapida{width:100%; border-collapse:collapse; margin:12px 0 22px; font-size:13.5px;}
+  table.tabla-rapida th, table.tabla-rapida td{text-align:left; padding:9px 10px; border-bottom:1px solid var(--line);}
+  table.tabla-rapida th{color:var(--ink-soft); font-size:11px; text-transform:uppercase; letter-spacing:.3px;}
+
+  /* ---------- Quiz ---------- */
+  .quiz{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:22px; margin-top:26px; box-shadow:var(--shadow);}
+  .quiz h2{font-size:18px; font-family:var(--font-body); margin-bottom:4px;}
+  .quiz > p.intro{color:var(--ink-soft); font-size:13px; margin-bottom:18px;}
+  .quiz-pregunta{margin-bottom:20px; padding-bottom:18px; border-bottom:1px solid var(--line);}
+  .quiz-pregunta:last-of-type{border-bottom:none;}
+  .quiz-pregunta p.enunciado{font-weight:600; margin-bottom:10px;}
+  .quiz-opcion{
+    display:block; width:100%; text-align:left; padding:10px 12px; margin-bottom:7px;
+    border:1px solid var(--line); border-radius:var(--radius-s); background:var(--bg-panel); color:var(--ink); font-size:14px;
+  }
+  .quiz-opcion:hover{border-color:var(--water);}
+  .quiz-opcion.correcta{border-color:var(--patina); background:rgba(79,143,130,.14);}
+  .quiz-opcion.incorrecta{border-color:var(--warn); background:rgba(178,59,46,.1);}
+  .quiz-opcion[disabled]{cursor:default;}
+  .quiz-resultado{
+    margin-top:16px; padding:14px 16px; border-radius:var(--radius-s); background:var(--bg-panel); font-size:14px; font-weight:600;
+  }
+  .marcar-fila{display:flex; gap:12px; margin-top:26px; flex-wrap:wrap;}
+  .marcar-fila .btn{width:auto;}
+
+  footer.pie-app{text-align:center; padding:18px; font-size:12px; color:var(--ink-soft);}
+  .cargando{display:flex; align-items:center; justify-content:center; min-height:100vh; color:var(--ink-soft); font-size:14px;}
+  .banner-local{
+    background:rgba(176,85,43,.1); border:1px solid var(--copper); color:var(--copper-dark);
+    font-size:12.5px; padding:8px 14px; text-align:center;
+  }
+
+  @media (max-width:640px){
+    .hero{grid-template-columns:1fr; text-align:left;}
+    .gauge-envoltura{align-self:center;}
+    .contenedor, .contenedor-angosto{padding:20px 14px 64px;}
+    .marca span{font-size:17px;}
+  }
+</style>
+</head>
+<body>
+<div id="app"><div class="cargando">Cargando Plomería Práctica…</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* =========================================================================
+   PLOMERÍA PRÁCTICA — curso básico/intermedio + manual de referencia
+   Archivo único para desplegar en Netlify (arrastrar y soltar).
+
+   CONFIGURACIÓN FIREBASE
+   -----------------------
+   Reemplaza el objeto de abajo con la configuración de tu proyecto Firebase
+   (Firebase console → Configuración del proyecto → tus apps → SDK setup).
+   Si prefieres usar el mismo proyecto que tus otras apps de aprendizaje
+   (casabecas-8afea), copia esa configuración aquí y crea/activa Firestore
+   y Authentication (método Email/Contraseña) en ese proyecto si no lo
+   están ya.
+
+   Mientras el valor de apiKey siga siendo "TU_API_KEY", la app funciona en
+   MODO LOCAL: sin cuentas, guardando el progreso solo en este navegador
+   (localStorage). Así puedes subir y probar la app hoy mismo; cuando
+   pegues tu configuración real, se activan cuentas y sincronización.
+========================================================================= */
+const firebaseConfig = {
+  apiKey: "TU_API_KEY",
+  authDomain: "TU_PROYECTO.firebaseapp.com",
+  projectId: "TU_PROYECTO",
+  storageBucket: "TU_PROYECTO.appspot.com",
+  messagingSenderId: "TU_SENDER_ID",
+  appId: "TU_APP_ID"
+};
+
+const MODO_LOCAL = firebaseConfig.apiKey === "TU_API_KEY";
+let auth = null, db = null;
+if(!MODO_LOCAL){
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  db = firebase.firestore();
+}
+
+/* ---------------------------- Iconos SVG ------------------------------ */
+const ICONOS = {
+  gota:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6c8 10 13 17 13 24a13 13 0 1 1-26 0c0-7 5-14 13-24Z"/></svg>',
+  llave:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M30 8a9 9 0 0 0-11.6 11.6L7 31v6h6l11.4-11.4A9 9 0 0 0 40 18a9 9 0 0 0-10-10Z"/></svg>',
+  tuberia:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h20v-8a6 6 0 0 1 6-6h10"/><path d="M42 28H22v8a6 6 0 0 1-6 6H6"/><circle cx="6" cy="20" r="3"/><circle cx="42" cy="28" r="3"/></svg>',
+  corte:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 24h14"/><path d="M28 24h14"/><path d="M20 24l-6-10M20 24l-6 10"/><path d="M28 24l6-10M28 24l6 10"/></svg>',
+  grifo:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18h14v-6a4 4 0 0 1 4-4h10v8H28v6"/><path d="M14 22v6a8 8 0 0 0 16 0v-2"/><path d="M14 34v4M22 34v4"/></svg>',
+  sifon:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6v18a8 8 0 0 0 8 8h0a8 8 0 0 0 8-8v-6"/><path d="M30 18h8"/><path d="M14 6h-4M34 12v6"/></svg>',
+  fuego:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6c2 6-4 8-4 14a8 8 0 0 0 16 0c0-3-2-5-4-6 1 4-2 6-4 6-3 0-4-2-4-5s2-6 0-9Z"/></svg>',
+  bomba:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="24" r="12"/><path d="M20 16v16M14 24h12"/><path d="M32 24h10M38 18v12"/></svg>',
+  soldadura:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 40 26 22"/><path d="M22 18l8-8 8 8-8 8Z"/><path d="M30 10l6-6"/></svg>',
+  inodoro:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="6" width="16" height="10" rx="2"/><path d="M14 20h20c2 0 3 1 3 3 0 9-5 16-13 16s-13-7-13-16c0-2 1-3 3-3Z"/></svg>',
+  alerta:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6 4 40h40Z"/><path d="M24 20v10"/><circle cx="24" cy="34" r="0.6" fill="currentColor"/></svg>',
+  libro:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10c6-3 12-3 18 0v28c-6-3-12-3-18 0Z"/><path d="M42 10c-6-3-12-3-18 0v28c6-3 12-3 18 0Z"/></svg>',
+  documento:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4h16l8 8v32H12Z"/><path d="M28 4v8h8"/><path d="M17 26h14M17 33h14"/></svg>',
+  telefono:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8c2 8 6 15 12 19l4-4c5 3 9 5 13 5 1 4 1 7 0 10-14 2-27-11-31-25 3-1 6-1 10 0Z"/></svg>',
+  play:'<svg viewBox="0 0 48 48" fill="currentColor"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M20 15v18l16-9Z"/></svg>',
+  flecha:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  sol:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>',
+  luna:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>',
+  salir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>',
+  llavemarca:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6c-8 10-13 17-13 24a13 13 0 1 0 26 0c0-7-5-14-13-24Z"/><path d="M28 34c4-2 6-6 6-10"/></svg>'
+};
+function ic(nombre){ return ICONOS[nombre] || ICONOS.gota; }
+
+/* ---------------------------- Contenido -------------------------------- */
+const LECCIONES = [
+{
+  id:"b1", nivel:"basico", numero:1, icono:"llave",
+  titulo:"El sistema de agua de tu casa",
+  resumen:"Medidor, llave de paso, presión y cómo cortar el agua en una emergencia.",
+  video:"sistema de agua potable en una casa explicación",
+  datosClave:[
+    "La llave de paso general suele estar junto al medidor, en la vereda o en el ingreso de la casa.",
+    "Cerrar en sentido horario (a la derecha) corta el flujo de agua.",
+    "Cada aparato (inodoro, lavamanos) debería tener su propia llave de paso individual."
+  ],
+  contenido:[
+    {t:"¿Cómo llega el agua a tu casa?", p:"El agua entra por una acometida desde la red pública, pasa por el medidor (que registra el consumo) y de ahí se distribuye por toda la vivienda mediante tubería. Antes de que el agua llegue al medidor casi siempre hay una llave de paso general: es el primer punto de control de toda la instalación."},
+    {t:"La llave de paso general", p:"Es la válvula más importante de la casa porque corta el agua a todo el sistema. Ubícala ahora, antes de necesitarla: normalmente es una llave de bola con una palanca (un cuarto de vuelta la cierra) o una llave de compuerta con una rueda que se gira varias vueltas. Márcala con una cinta o un letrero para encontrarla rápido en una emergencia."},
+    {t:"Llaves de paso individuales", p:"Además de la general, cada aparato sanitario (inodoro, lavamanos, ducha, lavadora) debería tener su propia llave de paso debajo o detrás. Esto te permite cerrar el agua de un solo punto para repararlo sin dejar sin agua a toda la casa. Si tu casa no las tiene, instalarlas es una de las mejoras más útiles que puedes hacer."},
+    {t:"Entendiendo la presión", p:"La presión del agua se mide en PSI (libras por pulgada cuadrada) o en metros de columna de agua. Una presión doméstica normal ronda entre 20 y 50 PSI. Presión muy baja significa poco caudal en las llaves; presión muy alta desgasta sellos y aumenta el riesgo de fugas y golpes de ariete (ese golpe seco que se oye al cerrar una llave rápido)."},
+    {t:"Qué hacer ante una fuga grande", p:"Si ves brotar agua sin control: 1) cierra primero la llave de paso individual del aparato si la fuga es local, 2) si no se detiene o no sabes de dónde viene, cierra la llave de paso general, 3) corta la corriente eléctrica de la zona afectada si el agua se acerca a tomacorrientes o el calentador eléctrico, 4) recién entonces busca el origen del problema con calma."}
+  ],
+  quiz:[
+    {q:"¿Qué haces primero si un tubo revienta y no sabes de dónde sale el agua?", o:["Buscar el origen exacto antes de cerrar nada","Cerrar la llave de paso general de la casa","Llamar al plomero y esperar sin tocar nada"], c:1},
+    {q:"¿Para qué sirve tener una llave de paso individual en cada aparato?", o:["Para que consuma menos agua","Para poder repararlo sin cortar el agua de toda la casa","Es solo un requisito estético"], c:1},
+    {q:"Una presión doméstica normal está aproximadamente entre:", o:["1 y 5 PSI","20 y 50 PSI","150 y 200 PSI"], c:1}
+  ]
+},
+{
+  id:"b2", nivel:"basico", numero:2, icono:"corte",
+  titulo:"Herramientas esenciales",
+  resumen:"El kit mínimo con el que puedes resolver la mayoría de reparaciones caseras.",
+  video:"herramientas basicas de plomeria para principiantes",
+  datosClave:[
+    "La cinta teflón siempre se enrolla en sentido de la rosca, nunca al revés.",
+    "Una llave de tubo (stillson) sujeta sin resbalar gracias a sus mordazas dentadas.",
+    "El sifón/destapador de presión (chupón) resuelve la mayoría de atascos simples."
+  ],
+  contenido:[
+    {t:"Herramientas de sujeción y ajuste", p:"La llave de tubo o stillson es la herramienta clásica del plomero: sus mordazas dentadas se ajustan solas mientras más fuerza haces, ideal para tubos y accesorios roscados. La llave ajustable (perico) sirve para tuercas de conexiones flexibles y grifería. Un par de llaves de tubo de distinto tamaño (una para sujetar, otra para girar) evita que el accesorio gire completo cuando aprietas otro punto."},
+    {t:"Corte y unión", p:"Para PVC necesitas un cortatubos o segueta fina, una lija o escariador para quitar rebabas, y cemento/pegamento para PVC (más su limpiador o primer). Para cobre se usa un cortatubos de rueda y, si vas a soldar, un soplete de gas y estaño/soldadura sin plomo."},
+    {t:"Destape y sellado", p:"El destapador de presión (chupón) de copa resuelve la mayoría de atascos en lavamanos e inodoros. Para atascos más tercos, una sonda o serpentín de destape (metálico, flexible) llega más lejos en la tubería. La cinta de teflón y la pasta selladora de roscas evitan fugas en las uniones roscadas."},
+    {t:"Medición e imprevistos", p:"Una cinta métrica, un nivel pequeño y una linterna resuelven el 80% de los apuros al trabajar bajo un lavamanos o en un cuarto de máquinas. Guarda también un juego de sellos, o-rings y empaques de repuesto: son baratos y suelen ser justo lo que falta cuando más se necesita."}
+  ],
+  quiz:[
+    {q:"¿Para qué se usan dos llaves de tubo a la vez en una unión roscada?", o:["Para trabajar más rápido","Para que el accesorio no gire completo mientras aprietas otro punto","Porque una sola llave no es suficientemente fuerte"], c:1},
+    {q:"¿Qué herramienta se usa típicamente para soldar tubería de cobre?", o:["Cemento para PVC","Soplete con estaño/soldadura","Cinta teflón"], c:1},
+    {q:"La cinta teflón se enrolla:", o:["En sentido de la rosca","En sentido contrario a la rosca","No importa el sentido"], c:0}
+  ]
+},
+{
+  id:"b3", nivel:"basico", numero:3, icono:"tuberia",
+  titulo:"Tipos de tubería y accesorios",
+  resumen:"PVC, CPVC, cobre, PEX y hierro galvanizado: cuándo se usa cada uno.",
+  video:"tipos de tuberia para plomeria PVC CPVC cobre PEX",
+  datosClave:[
+    "El PVC blanco es para desagüe y ventilación; nunca para agua caliente.",
+    "El CPVC (color crema/beige) sí resiste agua caliente a presión.",
+    "El PEX (flexible, de colores) es el más rápido de instalar y muy usado hoy en remodelaciones."
+  ],
+  contenido:[
+    {t:"PVC (cloruro de polivinilo)", p:"Rígido, blanco o gris, económico y fácil de cortar y pegar. Se usa casi siempre para desagües, ventilación de aguas servidas y bajantes de aguas lluvias. No está diseñado para agua caliente a presión: con el calor pierde resistencia."},
+    {t:"CPVC (clorado)", p:"Similar al PVC pero tratado para resistir temperaturas más altas, por eso sí se usa en redes de agua potable, incluida agua caliente. Se identifica por su color crema o beige y se une igual que el PVC, con cemento específico para CPVC."},
+    {t:"Cobre", p:"Tubería metálica de gran durabilidad, resiste bien el calor y la presión. Se une por soldadura (con soplete) o con conexiones a presión (push-fit). Es más cara que el plástico, pero sigue siendo estándar en instalaciones de agua caliente y en calefacción."},
+    {t:"PEX (polietileno reticulado)", p:"Tubería flexible de colores (rojo para agua caliente, azul para fría es una convención común, no una norma universal). Se instala rápido porque se dobla sin necesidad de tantos accesorios, y sus conexiones se hacen con anillos de compresión o abrazaderas. Muy usado en remodelaciones por lo poco invasivo de su instalación."},
+    {t:"Hierro galvanizado", p:"Tubería metálica roscada, común en instalaciones antiguas. Con los años se oxida por dentro, reduciendo el diámetro útil y afectando la presión y el sabor del agua; hoy prácticamente ya no se instala nueva, pero es habitual encontrarla al remodelar casas antiguas."}
+  ],
+  quiz:[
+    {q:"¿Qué tubería NO se debe usar para agua caliente a presión?", o:["CPVC","Cobre","PVC"], c:2},
+    {q:"¿Qué característica distingue al PEX de las tuberías rígidas?", o:["Es flexible y se dobla sin tantos accesorios","Solo sirve para desagüe","No se puede usar en remodelaciones"], c:0},
+    {q:"Un problema típico de la tubería de hierro galvanizado antigua es:", o:["Que es demasiado flexible","Que se oxida por dentro y reduce el diámetro útil","Que no se puede cortar"], c:1}
+  ]
+},
+{
+  id:"b4", nivel:"basico", numero:4, icono:"corte",
+  titulo:"Cortar y unir tubería PVC",
+  resumen:"El cementado en frío paso a paso, la unión más común en plomería doméstica.",
+  video:"como pegar tuberia PVC paso a paso",
+  datosClave:[
+    "El cemento para PVC en realidad disuelve y fusiona el plástico, no es un pegamento común.",
+    "Siempre se limpia y se aplica el limpiador/primer antes del cemento.",
+    "Debes sostener la unión firme unos 30 segundos para que no se salga por la presión interna."
+  ],
+  contenido:[
+    {t:"Corte", p:"Marca la medida y corta con un cortatubos de PVC o una segueta fina, procurando un corte lo más perpendicular posible al tubo. Un corte torcido deja espacios donde luego puede filtrarse agua."},
+    {t:"Preparación", p:"Con una lija o escariador, quita las rebabas del corte por dentro y por fuera; una rebaba impide que el tubo entre bien en el accesorio. Prueba en seco que el tubo entra en el accesorio hasta la mitad de su profundidad aproximadamente, sin forzar."},
+    {t:"Limpieza y cementado", p:"Limpia ambas superficies (tubo y accesorio) con limpiador/primer para PVC: esto quita grasa y prepara el plástico para fusionarse. Aplica una capa uniforme de cemento para PVC en el exterior del tubo y en el interior del accesorio."},
+    {t:"Unión final", p:"Inserta el tubo en el accesorio girándolo un cuarto de vuelta mientras empujas, para repartir el cemento de forma pareja. Alinea la posición final (por ejemplo la dirección de una codo) y sostén firme unos 30 segundos: la presión interna del cemento tiende a empujar el tubo hacia afuera mientras fragua. Deja curar según las instrucciones del producto (usualmente unas horas) antes de dejar pasar agua a presión."}
+  ],
+  quiz:[
+    {q:"¿Por qué se gira un cuarto de vuelta el tubo al insertarlo en el accesorio?", o:["Para que quede más ajustado visualmente","Para repartir el cemento de forma pareja","Para que sea más fácil de quitar después"], c:1},
+    {q:"¿Qué pasa si el corte del tubo queda torcido?", o:["No afecta en nada","Puede dejar espacios por donde se filtra agua","El accesorio no entra en absoluto"], c:1},
+    {q:"¿Cuánto tiempo aproximado hay que sostener firme la unión recién cementada?", o:["Unos 30 segundos","10 minutos","No hace falta sostenerla"], c:0}
+  ]
+},
+{
+  id:"b5", nivel:"basico", numero:5, icono:"grifo",
+  titulo:"Reparar fugas en grifos y sellos",
+  resumen:"Cómo cambiar cuerinas, o-rings y cartuchos cuando un grifo gotea.",
+  video:"reparar grifo que gotea cambio de cuerina",
+  datosClave:[
+    "Antes de desarmar cualquier grifo, cierra su llave de paso individual.",
+    "El goteo constante casi siempre es un sello desgastado (cuerina u o-ring), no la tubería.",
+    "Los grifos monomando modernos usan un cartucho cerámico en vez de cuerina."
+  ],
+  contenido:[
+    {t:"Diagnóstico rápido", p:"Si el goteo sale por la boca del grifo cuando está cerrado, el problema suele estar en el sello de cierre (cuerina en grifos de rueda o compuerta, cartucho en monomando). Si el agua sale por la base de la manija o por debajo del cuerpo, el o-ring o empaque de esa zona es el sospechoso."},
+    {t:"Grifos de rueda (dos llaves, fría y caliente)", p:"Cierra el agua, retira el capuchón decorativo de la manija y el tornillo, saca la manija, y con una llave desenrosca el cuerpo interior (vástago). En la punta encontrarás la cuerina sujeta con un tornillo pequeño: cámbiala por una del mismo tamaño y vuelve a armar en orden inverso."},
+    {t:"Grifos monomando", p:"Suelen tener un cartucho cerámico o de bola en su interior. Se identifica el modelo (a veces hay que llevar el cartucho viejo a la ferretería para encontrar el repuesto exacto), se retira la manija, se saca el cartucho antiguo y se coloca el nuevo en la misma orientación."},
+    {t:"Fugas en la base de la manija", p:"Casi siempre es un o-ring reseco o cortado alrededor del vástago. Se retira, se limpia la zona, se aplica un poco de grasa de silicona apta para agua potable en el o-ring nuevo y se coloca en su ranura antes de rearmar."}
+  ],
+  quiz:[
+    {q:"¿Qué es lo primero que debes hacer antes de desarmar un grifo con fuga?", o:["Cerrar su llave de paso individual","Quitar toda la tubería","Llamar a un plomero"], c:0},
+    {q:"¿Qué pieza reemplazan típicamente los grifos monomando en lugar de la cuerina?", o:["Un cartucho cerámico o de bola","Una válvula de compuerta","Un tubo de PVC"], c:0},
+    {q:"Una fuga que sale justo por la base de la manija suele deberse a:", o:["Baja presión de agua","Un o-ring reseco o cortado","Tubería de diámetro incorrecto"], c:1}
+  ]
+},
+{
+  id:"b6", nivel:"basico", numero:6, icono:"sifon",
+  titulo:"Destapar sifones y desagües",
+  resumen:"De la ventosa al serpentín: cómo liberar un atasco sin dañar la tubería.",
+  video:"como destapar sifon de lavamanos y desague",
+  datosClave:[
+    "El sifón siempre tiene agua estancada: coloca un balde debajo antes de abrirlo.",
+    "Nunca mezcles productos destapadores químicos distintos entre sí.",
+    "El serpentín se gira mientras se empuja, nunca se fuerza en línea recta."
+  ],
+  contenido:[
+    {t:"Primero, lo simple", p:"Antes de desarmar nada, prueba con el destapador de presión (chupón): tapa el rebose del lavamanos con un trapo húmedo para que la presión no se escape por ahí, y bombea con fuerza varias veces manteniendo el sello con agua."},
+    {t:"Abrir el sifón", p:"Si el chupón no funciona, coloca un balde debajo del sifón (la curva en U bajo el lavamanos) y afloja las tuercas de sus dos extremos con una llave de tubo o a mano si son de plástico. El sifón acumula la mayoría de los atascos de cabello y grasa porque ahí el flujo pierde velocidad."},
+    {t:"Limpieza y armado", p:"Limpia el sifón y revisa que los o-rings o empaques de las tuercas estén en buen estado antes de volver a armar. Aprieta firme pero sin forzar: el plástico se puede fisurar si se aprieta de más."},
+    {t:"Cuando el atasco está más adentro", p:"Si el sifón está limpio pero el agua sigue sin bajar bien, el atasco está más adentro de la tubería. Ahí se usa un serpentín (sonda flexible): se introduce girando la manivela mientras se empuja suavemente, nunca a la fuerza en línea recta, dejando que la punta encuentre su camino por los codos de la tubería."}
+  ],
+  quiz:[
+    {q:"¿Por qué se tapa el rebose del lavamanos al usar el chupón?", o:["Para que no entre agua sucia","Para que la presión no se escape por ahí","Es solo un detalle estético"], c:1},
+    {q:"¿Por qué el sifón acumula tantos atascos?", o:["Porque ahí el flujo de agua pierde velocidad","Porque es la parte más angosta de toda la tubería","Porque está hecho de un material poroso"], c:0},
+    {q:"¿Cómo se debe introducir un serpentín de destape?", o:["Empujando en línea recta con fuerza","Girando la manivela mientras se empuja suavemente","Golpeándolo contra la tubería"], c:1}
+  ]
+},
+{
+  id:"i1", nivel:"intermedio", numero:1, icono:"sifon",
+  titulo:"Trampas en P y ventilación",
+  resumen:"Por qué cada desagüe necesita una trampa con agua y una salida de aire.",
+  video:"trampa en P ventilacion sanitaria como funciona",
+  datosClave:[
+    "La trampa en P siempre debe conservar agua: si se seca, entran malos olores del alcantarillado.",
+    "La ventilación deja entrar aire para que el agua drene sin succionar el sello de la trampa.",
+    "Un sifón sin ventilación puede vaciarse solo por efecto sifón, dejando pasar gases."
+  ],
+  contenido:[
+    {t:"Qué es y para qué sirve la trampa", p:"La trampa en P es ese tubo curvo con forma de P (o de U) que va bajo cada lavamanos, ducha o inodoro. Su curva retiene siempre una pequeña columna de agua que actúa como sello: bloquea físicamente el paso de gases y olores del alcantarillado hacia el interior de la casa."},
+    {t:"El problema del sifonaje", p:"Cuando el agua baja rápido por una tubería, puede generar succión (efecto sifón) que arrastra el agua de la trampa hacia el desagüe, dejándola seca y sin protección contra los gases. Esto es más frecuente en instalaciones sin buena ventilación o cuando la trampa está mal dimensionada."},
+    {t:"El rol de la ventilación", p:"Los tubos de ventilación (que suben normalmente hasta el techo) permiten que entre aire al sistema de desagüe, igualando la presión para que el agua fluya sin succionar el agua de las trampas. Por eso una casa bien instalada tiene tanto tubería de desagüe como tubería de ventilación, aunque la segunda sea menos visible."},
+    {t:"Señales de que algo falla", p:"Gorgoteos al drenar un lavamanos, mal olor que aparece y desaparece, o una trampa que suena a hueco: son señales típicas de ventilación insuficiente o de una trampa que perdió su sello de agua. Si un desagüe que casi no se usa (una ducha de visitas, por ejemplo) empieza a oler mal, probablemente solo se secó el agua de su trampa: basta con dejar correr agua un momento para restablecer el sello."}
+  ],
+  quiz:[
+    {q:"¿Qué función cumple el agua que queda en la trampa en P?", o:["Enfriar la tubería","Sellar el paso de gases del alcantarillado","No cumple ninguna función real"], c:1},
+    {q:"¿Para qué sirve el tubo de ventilación del sistema de desagüe?", o:["Para que suba menos presión de agua caliente","Para igualar la presión de aire y evitar que se succione el agua de las trampas","Para que el agua fluya más rápido hacia la calle"], c:1},
+    {q:"Un desagüe que casi no se usa empieza a oler mal. La causa más probable es:", o:["Un accesorio roto","Que se secó el agua de su trampa","Que la tubería es muy nueva"], c:1}
+  ]
+},
+{
+  id:"i2", nivel:"intermedio", numero:2, icono:"fuego",
+  titulo:"Calentadores de agua",
+  resumen:"Instalación y mantenimiento básico de calentadores a gas y eléctricos.",
+  video:"mantenimiento calentador de agua a gas y electrico",
+  datosClave:[
+    "Todo calentador a gas necesita ventilación adecuada; nunca se instala en un cuarto cerrado sin salida de aire.",
+    "La válvula de alivio de presión y temperatura es un elemento de seguridad, no un accesorio opcional.",
+    "Purgar sedimento del tanque una o dos veces al año alarga su vida útil."
+  ],
+  contenido:[
+    {t:"Calentadores a gas: principios básicos", p:"Calientan el agua mediante un quemador (de paso o de acumulación en tanque). Requieren una línea de gas correctamente dimensionada, ventilación para la combustión y salida de gases de escape. Nunca deben instalarse en espacios cerrados sin ventilación: el riesgo de intoxicación por monóxido de carbono es real y grave."},
+    {t:"Calentadores eléctricos", p:"Usan resistencias eléctricas dentro de un tanque aislado. Necesitan un circuito eléctrico dedicado con el amperaje adecuado (revisa la placa del equipo) y, en muchos casos, conexión a tierra en buen estado. En instalaciones domésticas pequeñas también se usan duchas eléctricas de paso, que caliente el agua al momento sin tanque."},
+    {t:"La válvula de alivio (T&P)", p:"Es una válvula de seguridad que libera agua si la presión o la temperatura dentro del tanque suben demasiado, evitando una posible explosión. Debe probarse periódicamente levantando su palanca unos segundos: si no sale agua o gotea después de cerrarla, hay que reemplazarla."},
+    {t:"Mantenimiento de tanque", p:"Con el tiempo se acumula sedimento (minerales del agua) en el fondo del tanque, lo que reduce eficiencia y puede tapar la válvula de drenaje. Purgar el tanque (dejar salir unos litros por la válvula de drenaje inferior) una o dos veces al año ayuda a mantenerlo eficiente y a prolongar su vida útil."}
+  ],
+  quiz:[
+    {q:"¿Por qué un calentador a gas nunca debe instalarse en un cuarto cerrado sin ventilación?", o:["Porque hace ruido","Por riesgo de intoxicación con monóxido de carbono","Porque se oxida más rápido"], c:1},
+    {q:"¿Qué función cumple la válvula de alivio de presión y temperatura (T&P)?", o:["Libera agua si la presión o temperatura suben demasiado, por seguridad","Regula el color del agua","Sirve solo para llenar el tanque más rápido"], c:0},
+    {q:"¿Qué logra purgar el sedimento del tanque una o dos veces al año?", o:["Aumenta la presión de la red","Mantiene la eficiencia y prolonga la vida del calentador","Cambia el tipo de energía que usa"], c:1}
+  ]
+},
+{
+  id:"i3", nivel:"intermedio", numero:3, icono:"bomba",
+  titulo:"Bombas de presión y tanques hidroneumáticos",
+  resumen:"Cómo funcionan los sistemas que dan presión constante cuando la red pública falla.",
+  video:"bomba de presion y tanque hidroneumatico funcionamiento",
+  datosClave:[
+    "El tanque hidroneumático guarda aire a presión, así la bomba no enciende cada vez que se abre una llave.",
+    "El presostato es el que decide cuándo enciende y apaga la bomba según la presión medida.",
+    "Una bomba que enciende y apaga muy seguido (cortocicleo) suele indicar poco aire en el tanque o una fuga."
+  ],
+  contenido:[
+    {t:"Por qué se necesita una bomba", p:"En edificios altos, casas con cisterna, o zonas de baja presión de red, la gravedad o la presión pública no bastan para llevar agua con fuerza a todos los puntos. La bomba toma agua de una cisterna o tanque bajo y la impulsa a presión hacia toda la instalación."},
+    {t:"El tanque hidroneumático", p:"Es un tanque metálico que en su interior tiene aire comprimido separado del agua por una membrana (o directamente en contacto, según el modelo). Ese aire actúa como un colchón: cuando abres una llave, el sistema usa primero la presión almacenada en el tanque, y solo cuando baja lo suficiente, la bomba enciende para reponerla. Esto evita que la bomba prenda y apague constantemente."},
+    {t:"El presostato", p:"Es el interruptor de presión que enciende la bomba cuando la presión cae por debajo de un valor mínimo ajustado, y la apaga cuando llega a un valor máximo. Estos dos valores (presión de arranque y de parada) se calibran según las necesidades de la instalación."},
+    {t:"Problemas comunes", p:"Si la bomba enciende y apaga muy seguido (lo que se llama cortocicleo), casi siempre el tanque perdió su carga de aire (por una válvula de aire dañada o la membrana rota) o hay una fuga en la instalación que mantiene bajando la presión constantemente. Revisar la presión de aire del tanque en vacío (con una bomba de aire para llantas y un manómetro) es el primer paso de diagnóstico."}
+  ],
+  quiz:[
+    {q:"¿Qué función cumple el aire dentro del tanque hidroneumático?", o:["Enfriar el agua","Actuar como colchón de presión para que la bomba no encienda a cada rato","Filtrar impurezas del agua"], c:1},
+    {q:"¿Qué hace el presostato?", o:["Mide el consumo de agua para la factura","Enciende y apaga la bomba según la presión medida","Calienta el agua antes de bombearla"], c:1},
+    {q:"Una bomba que enciende y apaga muy seguido (cortocicleo) suele indicar:", o:["Que la instalación es demasiado nueva","Poca carga de aire en el tanque o una fuga en la red","Que hace demasiado calor"], c:1}
+  ]
+},
+{
+  id:"i4", nivel:"intermedio", numero:4, icono:"soldadura",
+  titulo:"Tubería de cobre: corte y soldadura",
+  resumen:"Los pasos para lograr una unión de cobre limpia, resistente y sin fugas.",
+  video:"como soldar tuberia de cobre con soplete paso a paso",
+  datosClave:[
+    "El tubo y el accesorio deben quedar completamente secos antes de calentar: la humedad arruina la soldadura.",
+    "Se calienta el accesorio, no directamente la soldadura, para que fluya por capilaridad.",
+    "Nunca se suelda una tubería que todavía puede tener agua adentro: el vapor puede causar quemaduras."
+  ],
+  contenido:[
+    {t:"Corte y limpieza", p:"Se corta con un cortatubos de rueda para lograr un extremo perfectamente perpendicular. Luego se lija tanto el exterior del tubo como el interior del accesorio con una lija o cepillo específico para cobre, hasta que el metal quede brillante: cualquier resto de óxido impide que la soldadura se adhiera bien."},
+    {t:"Fundente (pasta para soldar)", p:"Se aplica una capa fina de fundente (pasta decapante) en ambas superficies limpias. El fundente evita que el cobre se vuelva a oxidar mientras se calienta y ayuda a que la soldadura fluya de forma pareja por toda la unión."},
+    {t:"Calentar y soldar", p:"Se ensambla tubo y accesorio, y se calienta con el soplete apuntando principalmente al accesorio (no directamente al punto donde se aplicará la soldadura). Cuando el metal alcanza la temperatura correcta, se acerca el hilo de soldadura al borde de la unión: si la temperatura es la adecuada, la soldadura es absorbida por capilaridad alrededor de toda la unión, no se empuja con el soplete."},
+    {t:"Enfriado y prueba", p:"Se deja enfriar sin mover la unión, se limpia el exceso de fundente (que es corrosivo con el tiempo) y luego se abre el agua para comprobar que no haya fugas. Nunca se debe soldar una tubería que pueda tener agua adentro: al calentarse, el agua se convierte en vapor a presión y puede causar quemaduras serias."}
+  ],
+  quiz:[
+    {q:"¿Por qué se calienta principalmente el accesorio y no la soldadura directamente?", o:["Para que la soldadura fluya por capilaridad hacia toda la unión","Porque el accesorio es más resistente al calor","No importa dónde se aplique el calor"], c:0},
+    {q:"¿Para qué sirve el fundente (pasta decapante)?", o:["Para pintar el cobre","Para evitar que el cobre se oxide mientras se calienta y ayudar a que fluya la soldadura","Para enfriar la unión más rápido"], c:1},
+    {q:"¿Por qué nunca se debe soldar un tubo que puede tener agua adentro?", o:["Porque tarda más en secarse","El agua se convierte en vapor a presión y puede causar quemaduras","Porque mancha el cobre"], c:1}
+  ]
+},
+{
+  id:"i5", nivel:"intermedio", numero:5, icono:"inodoro",
+  titulo:"Instalar y reparar un inodoro",
+  resumen:"Cera de sellado, pernos de anclaje, válvula de llenado y de descarga.",
+  video:"instalar inodoro paso a paso anillo de cera",
+  datosClave:[
+    "El anillo de cera solo se coloca y se aprieta una vez: si se levanta el inodoro, se cambia por uno nuevo.",
+    "Los pernos se aprietan alternando de un lado a otro, en cruz, para no fisurar la porcelana.",
+    "Si el tanque hace ruido de fuga constante, casi siempre es la válvula de descarga (flapper) mal sellada."
+  ],
+  contenido:[
+    {t:"Preparar la instalación", p:"Se cierra la llave de paso, se retira el inodoro anterior, y se limpia bien la brida de piso (el aro donde se ancla). Se revisa que la brida no esté rota ni corroída: si el inodoro tuvo fugas por la base durante tiempo, es común que la madera o el piso alrededor también necesiten revisión."},
+    {t:"El anillo de cera", p:"Es el sello entre la salida del inodoro y la tubería de desagüe del piso. Se coloca centrado sobre la brida (o sobre la salida del inodoro, según el fabricante), y el inodoro se baja una sola vez, con cuidado, alineando los pernos. Si se levanta después de haberlo asentado, el sello de cera se rompe y hay que usar uno nuevo: no se reutiliza."},
+    {t:"Anclaje y sellado final", p:"Los pernos se aprietan de forma alternada (un lado, luego el opuesto) y en pasos pequeños, nunca de una sola vez de un solo lado: esto evita fisurar la porcelana, que es frágil frente a tensiones desiguales. Al final se sella el contorno de la base con silicona sanitaria, dejando un pequeño espacio en la parte de atrás para detectar fugas a tiempo si algo falla."},
+    {t:"El interior del tanque", p:"La válvula de llenado (aporta agua después de cada descarga) y la válvula de descarga o flapper (la que se levanta al jalar la palanca) son las piezas que más fallan. Un flapper reseco o mal asentado deja pasar agua constantemente hacia la taza, lo que se nota porque el tanque se llena una y otra vez sin que nadie use el inodoro; reemplazarlo es una reparación rápida y económica."}
+  ],
+  quiz:[
+    {q:"¿Qué pasa si levantas el inodoro después de haberlo asentado sobre el anillo de cera?", o:["No pasa nada, se puede volver a bajar igual","El sello se rompe y hay que usar un anillo nuevo","El anillo se vuelve más resistente"], c:1},
+    {q:"¿Por qué se aprietan los pernos del inodoro de forma alternada y en pasos pequeños?", o:["Para que se vea más parejo","Para evitar fisurar la porcelana por tensión desigual","Porque así se ajusta más rápido"], c:1},
+    {q:"Un tanque que se llena solo una y otra vez sin usar el inodoro suele indicar:", o:["Presión de agua demasiado alta","Un flapper (válvula de descarga) reseco o mal asentado","Que el anillo de cera está roto"], c:1}
+  ]
+},
+{
+  id:"i6", nivel:"intermedio", numero:6, icono:"alerta",
+  titulo:"Fugas ocultas y normativa básica",
+  resumen:"Cómo detectar fugas que no se ven y qué dice la norma ecuatoriana (NEC).",
+  video:"como detectar fugas de agua ocultas en la casa",
+  datosClave:[
+    "Si el medidor sigue girando con todas las llaves cerradas, hay una fuga en algún punto de la instalación.",
+    "Una mancha de humedad que reaparece siempre en el mismo punto suele indicar una fuga fija, no ocasional.",
+    "La Norma Ecuatoriana de la Construcción (NEC) regula diámetros mínimos, pendientes y materiales permitidos en instalaciones sanitarias."
+  ],
+  contenido:[
+    {t:"La prueba del medidor", p:"Cierra todas las llaves de la casa y todos los aparatos que usan agua (incluida la lavadora y el calentador). Anota la posición exacta del medidor y espera 20-30 minutos sin usar agua. Si el número cambió, hay una fuga en algún punto de la instalación, visible o no."},
+    {t:"Pistas visuales de una fuga oculta", p:"Manchas de humedad que siempre reaparecen en el mismo lugar del cielo raso o la pared, pisos que se sienten esponjosos o levantados, olor a humedad persistente, o un consumo de agua en la factura que sube sin explicación, son señales típicas de una fuga oculta dentro de una pared, piso o cielo raso."},
+    {t:"Localizar la fuga por zonas", p:"Una técnica simple es cerrar llaves de paso individuales una por una (si existen) y volver a revisar el medidor después de cada cierre: cuando el medidor deja de girar, la fuga está en el tramo que acabas de aislar. Sin llaves individuales, hay que recurrir a un plomero con equipo de detección acústica o por cámara."},
+    {t:"Normativa básica (NEC-Ecuador)", p:"La Norma Ecuatoriana de la Construcción, en su capítulo de instalaciones sanitarias, establece diámetros mínimos según el tipo de aparato, pendientes mínimas para que el desagüe drene por gravedad (generalmente entre 1% y 2% según el diámetro), y materiales permitidos para agua potable y para desagüe. Seguirla no es solo un trámite: esas pendientes y diámetros son los que garantizan que el sistema funcione sin atascos ni malos olores a largo plazo."}
+  ],
+  quiz:[
+    {q:"¿Qué indica que el medidor de agua siga girando con todas las llaves cerradas?", o:["Que el medidor está dañado","Que hay una fuga en algún punto de la instalación","Que la presión de red es muy alta"], c:1},
+    {q:"¿Qué se puede hacer para acercarse a la zona de una fuga oculta, si existen llaves de paso individuales?", o:["Cerrarlas una por una y revisar el medidor tras cada cierre","Abrir todas las llaves al mismo tiempo","Esperar a que la fuga se note a simple vista"], c:0},
+    {q:"¿Qué regula la NEC en instalaciones sanitarias, entre otras cosas?", o:["El precio del agua","Diámetros mínimos y pendientes de la tubería de desagüe","El color de la tubería"], c:1}
+  ]
+}
+];
+
+const REFERENCIA = [
+{
+  id:"r1", icono:"libro", titulo:"Glosario de términos",
+  resumen:"Las palabras que vas a escuchar en la ferretería y en obra.",
+  html:`
+    <table class="tabla-rapida">
+      <tr><th>Término</th><th>Qué significa</th></tr>
+      <tr><td>Llave de paso</td><td>Válvula que corta el paso de agua a un tramo o a toda la casa.</td></tr>
+      <tr><td>Sifón / trampa</td><td>Tubo curvo que retiene agua para bloquear malos olores del desagüe.</td></tr>
+      <tr><td>Acometida</td><td>Tubería que conecta la red pública con la instalación de la casa.</td></tr>
+      <tr><td>Codo, tee, unión</td><td>Accesorios para cambiar de dirección (codo), derivar en tres vías (tee) o empalmar dos tramos (unión).</td></tr>
+      <tr><td>Cuerina</td><td>Sello de caucho que cierra el paso de agua en grifos de rueda.</td></tr>
+      <tr><td>Flapper</td><td>Válvula de descarga del tanque del inodoro, se levanta al jalar la palanca.</td></tr>
+      <tr><td>Golpe de ariete</td><td>Golpe seco en la tubería al cerrar una llave rápido, por el cambio brusco de presión.</td></tr>
+      <tr><td>Cortocicleo</td><td>Cuando una bomba enciende y apaga con demasiada frecuencia.</td></tr>
+      <tr><td>Brida de piso</td><td>Aro donde se ancla la base del inodoro al desagüe del piso.</td></tr>
+      <tr><td>Fundente</td><td>Pasta decapante que se usa antes de soldar cobre.</td></tr>
+    </table>`
+},
+{
+  id:"r2", icono:"tuberia", titulo:"Diámetros de tubería",
+  resumen:"Qué diámetro usar según el aparato o el tramo de la instalación.",
+  html:`
+    <p>Estos valores son referencias generales para vivienda unifamiliar; instalaciones más grandes deben calcularse específicamente.</p>
+    <table class="tabla-rapida">
+      <tr><th>Uso</th><th>Diámetro típico</th></tr>
+      <tr><td>Alimentación general de agua fría/caliente</td><td>1/2" a 3/4"</td></tr>
+      <tr><td>Ramal a lavamanos, ducha, inodoro</td><td>1/2"</td></tr>
+      <tr><td>Desagüe de lavamanos</td><td>1 1/4" a 1 1/2"</td></tr>
+      <tr><td>Desagüe de inodoro</td><td>4"</td></tr>
+      <tr><td>Desagüe de ducha</td><td>2"</td></tr>
+      <tr><td>Bajante principal de aguas servidas</td><td>4"</td></tr>
+      <tr><td>Ventilación individual</td><td>1 1/2" a 2"</td></tr>
+    </table>
+    <p>Como regla general, nunca se reduce el diámetro de una tubería de desagüe en el sentido del flujo: solo se puede mantener o aumentar.</p>`
+},
+{
+  id:"r3", icono:"gota", titulo:"Fugas comunes y soluciones rápidas",
+  resumen:"El síntoma, la causa probable y el primer paso para resolverlo.",
+  html:`
+    <table class="tabla-rapida">
+      <tr><th>Síntoma</th><th>Causa probable</th><th>Primer paso</th></tr>
+      <tr><td>Gotea la boca del grifo cerrado</td><td>Cuerina o cartucho desgastado</td><td>Cerrar llave de paso y cambiar el sello</td></tr>
+      <tr><td>Gotea la base de la manija</td><td>O-ring reseco</td><td>Cambiar el o-ring del vástago</td></tr>
+      <tr><td>El tanque del inodoro se llena solo</td><td>Flapper mal sellado</td><td>Revisar y cambiar el flapper</td></tr>
+      <tr><td>Fuga en unión de PVC</td><td>Cementado mal hecho o tubo mal cortado</td><td>Cortar el tramo y rehacer la unión</td></tr>
+      <tr><td>Humedad que siempre reaparece igual</td><td>Fuga oculta en pared o piso</td><td>Prueba del medidor y localización por zonas</td></tr>
+      <tr><td>Bomba enciende y apaga seguido</td><td>Tanque hidroneumático sin aire</td><td>Revisar presión de aire del tanque</td></tr>
+    </table>`
+},
+{
+  id:"r4", icono:"llave", titulo:"Qué herramienta usar",
+  resumen:"Guía rápida para no perder tiempo buscando en la caja de herramientas.",
+  html:`
+    <table class="tabla-rapida">
+      <tr><th>Tarea</th><th>Herramienta</th></tr>
+      <tr><td>Sujetar y girar tubo/accesorio roscado</td><td>Llave de tubo (stillson), en par</td></tr>
+      <tr><td>Ajustar tuercas de conexiones flexibles</td><td>Llave ajustable (perico)</td></tr>
+      <tr><td>Cortar PVC</td><td>Cortatubos de PVC o segueta fina</td></tr>
+      <tr><td>Cortar cobre</td><td>Cortatubos de rueda</td></tr>
+      <tr><td>Unir PVC/CPVC</td><td>Limpiador + cemento para PVC</td></tr>
+      <tr><td>Unir cobre</td><td>Fundente + soplete + soldadura</td></tr>
+      <tr><td>Destapar atasco simple</td><td>Destapador de presión (chupón)</td></tr>
+      <tr><td>Destapar atasco profundo</td><td>Serpentín / sonda de destape</td></tr>
+      <tr><td>Sellar roscas</td><td>Cinta teflón o pasta selladora</td></tr>
+    </table>`
+},
+{
+  id:"r5", icono:"alerta", titulo:"Kit de emergencia",
+  resumen:"Qué tener a mano y qué hacer antes de que llegue el plomero.",
+  html:`
+    <div class="caja-datos"><h4>Kit mínimo permanente</h4><ul>
+      <li>Llave de tubo mediana y llave ajustable</li>
+      <li>Cinta teflón y pasta selladora</li>
+      <li>Un juego de o-rings y cuerinas surtidas</li>
+      <li>Un balde y varios trapos absorbentes</li>
+      <li>Linterna</li>
+    </ul></div>
+    <p><strong>Ante una fuga grande:</strong> cierra la llave de paso individual del punto afectado; si no es suficiente o no la ubicas, cierra la llave de paso general de la casa. Si el agua se acerca a instalaciones eléctricas, corta la corriente de esa zona desde el tablero antes de seguir.</p>
+    <p><strong>Mientras esperas al plomero:</strong> contén el agua con toallas o un balde, fotografía el daño para el seguro si aplica, y evita usar el punto afectado hasta la reparación. No apliques cinta o pegamentos improvisados sobre tubería a presión: suele empeorar el problema y complica la reparación definitiva.</p>`
+},
+{
+  id:"r6", icono:"telefono", titulo:"Cuándo llamar a un profesional",
+  resumen:"Señales de que una reparación necesita manos con más experiencia.",
+  html:`
+    <p>Muchas reparaciones caseras son perfectamente seguras de hacer tú mismo. Otras conllevan riesgos (gas, electricidad, estructura) o requieren herramienta y experiencia especializada. Llama a un profesional cuando:</p>
+    <ul>
+      <li>Hay olor a gas cerca de un calentador o cualquier instalación: corta el suministro de gas y ventila antes de llamar.</li>
+      <li>La fuga está dentro de una pared, columna o losa estructural.</li>
+      <li>Necesitas modificar la acometida principal o el medidor.</li>
+      <li>Vas a instalar o mover una línea de gas.</li>
+      <li>El problema involucra la bajante principal de aguas servidas del edificio, no solo tu unidad.</li>
+      <li>Ya intentaste el diagnóstico básico (medidor, llaves individuales) y la fuga sigue sin ubicarse.</li>
+    </ul>
+    <p>En esos casos, lo más rentable no es "ahorrarse" la visita, sino evitar que un intento fallido convierta un arreglo pequeño en uno grande.</p>`
+}
+];
+
+/* ------------------------------ Estado --------------------------------- */
+let usuarioActual = null;
+let progreso = { completadas:{}, notas:{} };
+let vista = { nombre:"cargando" };
+let tema = localStorage.getItem("pp_tema") || "claro";
+document.documentElement.setAttribute("data-theme", tema === "oscuro" ? "oscuro" : "claro");
+
+const totalLecciones = LECCIONES.length;
+
+function idsLeccionesPorNivel(nivel){ return LECCIONES.filter(l=>l.nivel===nivel); }
+function leccionPorId(id){ return LECCIONES.find(l=>l.id===id); }
+function refPorId(id){ return REFERENCIA.find(r=>r.id===id); }
+function contarCompletadas(){ return Object.keys(progreso.completadas).filter(k=>progreso.completadas[k]).length; }
+
+/* --------------------------- Persistencia ------------------------------- */
+function claveLocal(){ return "pp_progreso_" + (MODO_LOCAL ? "local" : (usuarioActual ? usuarioActual.uid : "anon")); }
+
+function cargarProgresoLocal(){
+  try{
+    const raw = localStorage.getItem(claveLocal());
+    if(raw) progreso = JSON.parse(raw);
+    else progreso = { completadas:{}, notas:{} };
+  }catch(e){ progreso = { completadas:{}, notas:{} }; }
+}
+function guardarProgresoLocal(){
+  localStorage.setItem(claveLocal(), JSON.stringify(progreso));
+}
+
+async function cargarProgreso(){
+  if(MODO_LOCAL){ cargarProgresoLocal(); return; }
+  try{
+    const doc = await db.collection("plomeria_progreso").doc(usuarioActual.uid).get();
+    if(doc.exists) progreso = Object.assign({completadas:{}, notas:{}}, doc.data());
+    else progreso = { completadas:{}, notas:{} };
+  }catch(e){
+    console.error("No se pudo cargar el progreso, usando copia local:", e);
+    cargarProgresoLocal();
+  }
+}
+async function guardarProgreso(){
+  if(MODO_LOCAL){ guardarProgresoLocal(); return; }
+  try{
+    await db.collection("plomeria_progreso").doc(usuarioActual.uid).set(progreso, {merge:true});
+  }catch(e){
+    console.error("No se pudo guardar en la nube, guardando copia local:", e);
+    guardarProgresoLocal();
+  }
+}
+
+function marcarCompletada(id, puntaje){
+  progreso.completadas[id] = true;
+  if(typeof puntaje === "number") progreso.notas[id] = puntaje;
+  guardarProgreso();
+}
+
+/* ------------------------------- Render --------------------------------- */
+const raiz = document.getElementById("app");
+
+function marcaHtml(chico){
+  return `<button class="marca" onclick="irDashboard()" aria-label="Ir al inicio">
+    <div style="color:var(--copper)">${ic("llavemarca")}</div>
+    <div><span>Plomería Práctica</span>${chico?'':'<small>CURSO Y MANUAL DE REFERENCIA</small>'}</div>
+  </button>`;
+}
+
+function toggleTema(){
+  tema = tema === "oscuro" ? "claro" : "oscuro";
+  localStorage.setItem("pp_tema", tema);
+  document.documentElement.setAttribute("data-theme", tema);
+  render();
+}
+
+function iniciales(nombreOCorreo){
+  const s = (nombreOCorreo||"?").trim();
+  return s.charAt(0).toUpperCase();
+}
+
+function barraSuperior(){
+  const pildora = MODO_LOCAL
+    ? `<div class="pildora-usuario"><span class="avatar">L</span> Modo local</div>`
+    : `<div class="pildora-usuario"><span class="avatar">${iniciales(usuarioActual.email)}</span> ${usuarioActual.email}</div>`;
+  return `
+    <div class="topbar">
+      ${marcaHtml(false)}
+      <div class="top-acciones">
+        ${pildora}
+        <button class="icon-btn" onclick="toggleTema()" aria-label="Cambiar tema">${tema==="oscuro"?ic("sol"):ic("luna")}</button>
+        ${MODO_LOCAL ? "" : `<button class="icon-btn" onclick="cerrarSesion()" aria-label="Cerrar sesión">${ic("salir")}</button>`}
+      </div>
+    </div>
+    ${MODO_LOCAL ? `<div class="banner-local">Modo local: tu progreso se guarda solo en este navegador. Configura Firebase en el código para activar cuentas y sincronización.</div>` : ""}
+  `;
+}
+
+function svgGauge(porcentaje){
+  const cx=75, cy=95, r=62;
+  const anguloInicio=-135, anguloFin=135;
+  const anguloActual = anguloInicio + (porcentaje/100)*(anguloFin-anguloInicio);
+  const rad = (g)=> (g-90) * Math.PI/180;
+  const arcoX = (a,radio)=> cx + radio*Math.cos(rad(a));
+  const arcoY = (a,radio)=> cy + radio*Math.sin(rad(a));
+  // arco de fondo
+  const x1=arcoX(anguloInicio,r), y1=arcoY(anguloInicio,r);
+  const x2=arcoX(anguloFin,r), y2=arcoY(anguloFin,r);
+  const xA=arcoX(anguloActual,r), yA=arcoY(anguloActual,r);
+  const largeArcFull = 1;
+  const largeArcProg = (anguloActual-anguloInicio) > 180 ? 1 : 0;
+  let ticks="";
+  for(let i=0;i<=10;i++){
+    const ang = anguloInicio + (i/10)*(anguloFin-anguloInicio);
+    const xi1=arcoX(ang, r+6), yi1=arcoY(ang, r+6);
+    const xi2=arcoX(ang, r+12), yi2=arcoY(ang, r+12);
+    ticks += `<line x1="${xi1}" y1="${yi1}" x2="${xi2}" y2="${yi2}" stroke="var(--line)" stroke-width="2"/>`;
+  }
+  const needleLen = r-14;
+  const nx = arcoX(anguloActual, needleLen), ny = arcoY(anguloActual, needleLen);
+  return `
+  <svg viewBox="0 0 150 118" role="img" aria-label="Progreso del curso: ${porcentaje}%">
+    ${ticks}
+    <path d="M ${x1} ${y1} A ${r} ${r} 0 ${largeArcFull} 1 ${x2} ${y2}" fill="none" stroke="var(--line)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M ${x1} ${y1} A ${r} ${r} 0 ${largeArcProg} 1 ${xA} ${yA}" fill="none" stroke="var(--patina)" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="${cx}" cy="${cy}" r="6" fill="var(--steel)"/>
+    <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="var(--copper)" stroke-width="3.5" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function irDashboard(pestana){
+  vista = { nombre:"dashboard", pestana: pestana || (vista.pestanaDashboard||"curso") };
+  vista.pestanaDashboard = vista.pestana;
+  render();
+}
+function irLeccion(id){ vista = { nombre:"leccion", id, pasoQuiz:false }; render(); window.scrollTo(0,0); }
+function irReferencia(id){ vista = { nombre:"referencia", id }; render(); window.scrollTo(0,0); }
+
+function filaLeccion(l){
+  const hecha = !!progreso.completadas[l.id];
+  return `
+  <div class="leccion-fila ${hecha?'completa':''}">
+    <div class="leccion-nodo">${hecha? '✓' : l.numero}</div>
+    <button class="leccion-tarjeta" onclick="irLeccion('${l.id}')">
+      <div class="icono">${ic(l.icono)}</div>
+      <div class="texto">
+        <h3>${l.titulo}</h3>
+        <p class="resumen">${l.resumen}</p>
+      </div>
+      <div class="estado">${hecha? 'Completada' : 'Ver lección'}</div>
+    </button>
+  </div>`;
+}
+
+function vistaDashboard(){
+  const hechas = contarCompletadas();
+  const pct = Math.round((hechas/totalLecciones)*100);
+  const pestana = vista.pestana || "curso";
+  return `
+  ${barraSuperior()}
+  <main><div class="contenedor">
+    <div class="hero">
+      <div>
+        <h1>Tu taller de plomería</h1>
+        <p>${hechas} de ${totalLecciones} lecciones completadas. Aprende paso a paso desde lo básico, o salta directo al manual de referencia cuando ya sepas qué buscas.</p>
+      </div>
+      <div class="gauge-envoltura">
+        ${svgGauge(pct)}
+        <div class="gauge-cifra">${pct}% del curso</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab ${pestana==='curso'?'activa':''}" onclick="irDashboard('curso')">Curso</button>
+      <button class="tab ${pestana==='manual'?'activa':''}" onclick="irDashboard('manual')">Manual de referencia</button>
+    </div>
+
+    ${pestana==='curso' ? `
+      <div class="nivel-titulo"><h2>Nivel básico</h2><span class="cuenta">${idsLeccionesPorNivel('basico').filter(l=>progreso.completadas[l.id]).length}/${idsLeccionesPorNivel('basico').length}</span></div>
+      <div class="ruta">${idsLeccionesPorNivel('basico').map(filaLeccion).join("")}</div>
+
+      <div class="nivel-titulo"><h2>Nivel intermedio</h2><span class="cuenta">${idsLeccionesPorNivel('intermedio').filter(l=>progreso.completadas[l.id]).length}/${idsLeccionesPorNivel('intermedio').length}</span></div>
+      <div class="ruta">${idsLeccionesPorNivel('intermedio').map(filaLeccion).join("")}</div>
+    ` : `
+      <div class="grid-ref">
+        ${REFERENCIA.map(r=>`
+          <button class="ref-tarjeta" onclick="irReferencia('${r.id}')">
+            <div class="icono">${ic(r.icono)}</div>
+            <h3>${r.titulo}</h3>
+            <p>${r.resumen}</p>
+          </button>
+        `).join("")}
+      </div>
+    `}
+  </div></main>
+  <footer class="pie-app">Plomería Práctica — hecho para aprender haciendo.</footer>
+  `;
+}
+
+function bloqueContenido(b){
+  return `<div class="bloque"><h2>${b.t}</h2><p>${b.p}</p></div>`;
+}
+
+function vistaLeccion(){
+  const l = leccionPorId(vista.id);
+  if(!l) return vistaDashboard();
+  const hecha = !!progreso.completadas[l.id];
+  const nota = progreso.notas[l.id];
+  const urlVideo = "https://www.youtube.com/results?search_query=" + encodeURIComponent(l.video);
+  return `
+  ${barraSuperior()}
+  <main><div class="contenedor-angosto">
+    <button class="volver" onclick="irDashboard('curso')">${ic("flecha")} Volver al curso</button>
+    <div class="detalle-cabecera">
+      <div class="icono">${ic(l.icono)}</div>
+      <div>
+        <span class="etiqueta-nivel ${l.nivel}">${l.nivel==='basico'?'Básico':'Intermedio'} · Lección ${l.numero}</span>
+        <h1>${l.titulo}</h1>
+      </div>
+    </div>
+
+    <a class="enlace-video" href="${urlVideo}" target="_blank" rel="noopener">${ic("play")} Buscar demostraciones en video</a>
+
+    ${l.contenido.map(bloqueContenido).join("")}
+
+    <div class="caja-datos">
+      <h4>Ideas clave</h4>
+      <ul>${l.datosClave.map(d=>`<li>${d}</li>`).join("")}</ul>
+    </div>
+
+    ${renderQuizONotificacion(l, hecha, nota)}
+  </div></main>
+  `;
+}
+
+function renderQuizONotificacion(l, hecha, nota){
+  if(vista.pasoQuiz){
+    return renderQuiz(l);
+  }
+  return `
+    <div class="marcar-fila">
+      ${hecha
+        ? `<div class="quiz-resultado" style="flex:1">Ya completaste esta lección${typeof nota==='number' ? ` · Puntaje del cuestionario: ${nota}/${l.quiz.length}` : ''}.</div>
+           <button class="btn btn-secundario" style="width:auto" onclick="repetirQuiz('${l.id}')">Repetir cuestionario</button>`
+        : `<button class="btn btn-primario" style="width:auto" onclick="repetirQuiz('${l.id}')">Hacer el cuestionario de la lección</button>
+           <button class="btn btn-secundario" style="width:auto" onclick="marcarSinQuiz('${l.id}')">Marcar como leída, sin cuestionario</button>`
+      }
+    </div>
+  `;
+}
+
+let respuestasQuizTemp = {};
+function repetirQuiz(id){ respuestasQuizTemp = {}; vista.pasoQuiz = true; render(); window.scrollTo(0,0); }
+function marcarSinQuiz(id){ marcarCompletada(id); render(); }
+
+function renderQuiz(l){
+  return `
+  <div class="quiz">
+    <h2>Cuestionario rápido</h2>
+    <p class="intro">Responde las ${l.quiz.length} preguntas para confirmar lo aprendido. Puedes repetirlo cuando quieras.</p>
+    ${l.quiz.map((p,i)=>`
+      <div class="quiz-pregunta">
+        <p class="enunciado">${i+1}. ${p.q}</p>
+        <div id="q_${i}">
+          ${p.o.map((op,j)=>`<button class="quiz-opcion" onclick="responderQuiz('${l.id}', ${i}, ${j})">${op}</button>`).join("")}
+        </div>
+      </div>
+    `).join("")}
+    <div id="resultado_quiz"></div>
+  </div>`;
+}
+
+function responderQuiz(idLeccion, iPregunta, iOpcion){
+  const l = leccionPorId(idLeccion);
+  if(respuestasQuizTemp[iPregunta] !== undefined) return;
+  respuestasQuizTemp[iPregunta] = iOpcion;
+  const contenedor = document.getElementById("q_"+iPregunta);
+  const botones = contenedor.querySelectorAll(".quiz-opcion");
+  const correcta = l.quiz[iPregunta].c;
+  botones.forEach((btn,j)=>{
+    btn.disabled = true;
+    if(j===correcta) btn.classList.add("correcta");
+    else if(j===iOpcion) btn.classList.add("incorrecta");
+  });
+  if(Object.keys(respuestasQuizTemp).length === l.quiz.length){
+    let puntaje = 0;
+    l.quiz.forEach((p,i)=>{ if(respuestasQuizTemp[i]===p.c) puntaje++; });
+    marcarCompletada(l.id, puntaje);
+    document.getElementById("resultado_quiz").innerHTML =
+      `<div class="quiz-resultado">Puntaje: ${puntaje} de ${l.quiz.length}. ${puntaje===l.quiz.length? '¡Perfecto! ' : ''}Lección marcada como completada.</div>
+       <div class="marcar-fila">
+         <button class="btn btn-secundario" onclick="repetirQuiz('${l.id}')">Repetir cuestionario</button>
+         <button class="btn btn-primario" onclick="irDashboard('curso')">Volver al curso</button>
+       </div>`;
+  }
+}
+
+function vistaReferencia(){
+  const r = refPorId(vista.id);
+  if(!r) return vistaDashboard();
+  return `
+  ${barraSuperior()}
+  <main><div class="contenedor-angosto">
+    <button class="volver" onclick="irDashboard('manual')">${ic("flecha")} Volver al manual</button>
+    <div class="detalle-cabecera">
+      <div class="icono">${ic(r.icono)}</div>
+      <div><h1>${r.titulo}</h1></div>
+    </div>
+    ${r.html}
+  </div></main>
+  `;
+}
+
+/* ------------------------------- Auth UI --------------------------------- */
+let authModo = "ingresar";
+let authError = "";
+
+function vistaAuth(){
+  return `
+  <div class="auth-envoltura">
+    <div class="auth-tarjeta">
+      ${marcaHtml(true)}
+      <h1>${authModo==='ingresar' ? 'Bienvenido de nuevo' : 'Crea tu cuenta'}</h1>
+      <p class="sub">${authModo==='ingresar' ? 'Ingresa para continuar tu progreso.' : 'Guarda tu avance del curso en la nube.'}</p>
+      ${authError ? `<div class="auth-error">${authError}</div>` : ""}
+      <form onsubmit="return enviarAuth(event)">
+        <div class="campo">
+          <label for="correo">Correo</label>
+          <input id="correo" type="email" required autocomplete="email">
+        </div>
+        <div class="campo">
+          <label for="clave">Contraseña</label>
+          <input id="clave" type="password" required autocomplete="${authModo==='ingresar'?'current-password':'new-password'}" minlength="6">
+        </div>
+        <button class="btn btn-primario" type="submit">${authModo==='ingresar' ? 'Ingresar' : 'Crear cuenta'}</button>
+      </form>
+      <div class="auth-alterna">
+        ${authModo==='ingresar'
+          ? `¿No tienes cuenta? <button class="btn-fantasma" onclick="cambiarAuthModo('registro')">Regístrate</button>`
+          : `¿Ya tienes cuenta? <button class="btn-fantasma" onclick="cambiarAuthModo('ingresar')">Ingresa</button>`}
+      </div>
+    </div>
+  </div>`;
+}
+function cambiarAuthModo(m){ authModo=m; authError=""; render(); }
+
+async function enviarAuth(ev){
+  ev.preventDefault();
+  const correo = document.getElementById("correo").value.trim();
+  const clave = document.getElementById("clave").value;
+  authError = "";
+  try{
+    if(authModo==='ingresar'){
+      await auth.signInWithEmailAndPassword(correo, clave);
+    }else{
+      await auth.createUserWithEmailAndPassword(correo, clave);
+    }
+  }catch(e){
+    authError = traducirErrorAuth(e.code);
+    render();
+  }
+  return false;
+}
+function traducirErrorAuth(codigo){
+  const mapa = {
+    "auth/invalid-email":"El correo no es válido.",
+    "auth/user-not-found":"No existe una cuenta con ese correo.",
+    "auth/wrong-password":"La contraseña es incorrecta.",
+    "auth/email-already-in-use":"Ya existe una cuenta con ese correo.",
+    "auth/weak-password":"La contraseña debe tener al menos 6 caracteres.",
+    "auth/invalid-credential":"Correo o contraseña incorrectos."
+  };
+  return mapa[codigo] || "Ocurrió un error. Intenta de nuevo.";
+}
+async function cerrarSesion(){
+  if(!MODO_LOCAL) await auth.signOut();
+}
+
+/* ------------------------------- Router ---------------------------------- */
+function render(){
+  if(vista.nombre==="cargando"){ raiz.innerHTML = `<div class="cargando">Cargando Plomería Práctica…</div>`; return; }
+  if(vista.nombre==="auth"){ raiz.innerHTML = vistaAuth(); return; }
+  if(vista.nombre==="dashboard"){ raiz.innerHTML = vistaDashboard(); return; }
+  if(vista.nombre==="leccion"){ raiz.innerHTML = vistaLeccion(); return; }
+  if(vista.nombre==="referencia"){ raiz.innerHTML = vistaReferencia(); return; }
+  raiz.innerHTML = vistaDashboard();
+}
+
+/* ------------------------------- Arranque --------------------------------- */
+async function iniciar(){
+  if(MODO_LOCAL){
+    await cargarProgreso();
+    vista = { nombre:"dashboard", pestana:"curso" };
+    render();
+    return;
+  }
+  auth.onAuthStateChanged(async (u)=>{
+    if(u){
+      usuarioActual = u;
+      await cargarProgreso();
+      vista = { nombre:"dashboard", pestana:"curso" };
+    }else{
+      usuarioActual = null;
+      vista = { nombre:"auth" };
+    }
+    render();
+  });
+}
+iniciar();
+</script>
+</body>
+</html>
