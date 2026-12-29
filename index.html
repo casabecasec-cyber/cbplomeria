@@ -349,12 +349,13 @@ button,a,label,summary,[role=button],[onclick]{touch-action:manipulation}
    pegues tu configuración real, se activan cuentas y sincronización.
 ========================================================================= */
 const firebaseConfig = {
-  apiKey: "TU_API_KEY",
-  authDomain: "TU_PROYECTO.firebaseapp.com",
-  projectId: "TU_PROYECTO",
-  storageBucket: "TU_PROYECTO.appspot.com",
-  messagingSenderId: "TU_SENDER_ID",
-  appId: "TU_APP_ID"
+  apiKey: "AIzaSyDnciWUp7T2grbtOVp7gvdlBUA8i2LiplI",
+  authDomain: "casabecas-8afea.firebaseapp.com",
+  databaseURL: "https://casabecas-8afea-default-rtdb.firebaseio.com",
+  projectId: "casabecas-8afea",
+  storageBucket: "casabecas-8afea.firebasestorage.app",
+  messagingSenderId: "557254185529",
+  appId: "1:557254185529:web:5f005fb866ba180fd473e8"
 };
 
 const MODO_LOCAL = firebaseConfig.apiKey === "TU_API_KEY";
@@ -791,7 +792,17 @@ async function cargarProgreso(){
   try{
     const doc = await db.collection("plomeria_progreso").doc(usuarioActual.uid).get();
     if(doc.exists) progreso = Object.assign({completadas:{}, notas:{}}, doc.data());
-    else progreso = { completadas:{}, notas:{} };
+    else {
+      progreso = { completadas:{}, notas:{} };
+      // Primera vez con cuenta: traer el progreso que se había guardado en Modo local
+      try{
+        const previo = JSON.parse(localStorage.getItem("pp_progreso_local") || "null");
+        if(previo && previo.completadas && Object.keys(previo.completadas).length){
+          progreso = Object.assign({completadas:{}, notas:{}}, previo);
+          await db.collection("plomeria_progreso").doc(usuarioActual.uid).set(progreso, {merge:true});
+        }
+      }catch(e){ console.warn("No se pudo migrar el progreso local:", e); }
+    }
   }catch(e){
     console.error("No se pudo cargar el progreso, usando copia local:", e);
     cargarProgresoLocal();
